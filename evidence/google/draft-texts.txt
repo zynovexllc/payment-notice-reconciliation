@@ -1,0 +1,38 @@
+To: ava.stone@example.com
+Subject: Payment received - pay_1201 (ref evt_1201)
+
+Hello Ava Stone,
+
+Thank you. We have received your payment of USD 120.00.
+
+Kind regards,
+Maple Street Supplies (demo)
+
+----------
+
+To: chloe.park@example.com
+Subject: Your payment did not go through - pay_1203 (ref evt_1203)
+
+Hello Chloe Park,
+
+Your payment of USD 210.00 did not go through, so we have not received it. Reason given: The card was declined.
+
+Please try again or use another payment method.
+
+Kind regards,
+Maple Street Supplies (demo)
+
+----------
+
+To: ava.stone@example.com
+Subject: Your refund - pay_1201 (ref evt_1204)
+
+Hello Ava Stone,
+
+We have refunded USD 40.00 to you. Your bank may take a few days to show it.
+
+Kind regards,
+Maple Street Supplies (demo)
+
+----------
+

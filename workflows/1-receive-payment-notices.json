@@ -1,0 +1,204 @@
+{
+  "id": "payNoticeReceive",
+  "name": "1 - Receive payment notices",
+  "nodes": [
+    {
+      "id": "e181f750-baff-5344-9bef-432517b2a929",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        60
+      ],
+      "parameters": {
+        "content": "## Receive payment notices\nEvery notice is written to the ledger **before** the payment platform gets its \"OK\". The database refuses a second row for the same notice, so repeats are harmless. If saving fails, the platform gets an error and will send the notice again.\n\n**Connecting a real platform?** Change the field names in *Read the notice*. Amounts are in full units (120.00), not cents.",
+        "width": 1040,
+        "height": 190,
+        "color": 7
+      }
+    },
+    {
+      "id": "da1750a1-c189-5717-a70f-e5864f750009",
+      "name": "Payment notice arrives",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payment-notice",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "noticeSecret0001",
+          "name": "Payment notice secret"
+        }
+      },
+      "webhookId": "73be793c-a7fd-5336-9162-17b348790221"
+    },
+    {
+      "id": "a06c1ced-a9f5-5328-b0f7-5481dca4e47c",
+      "name": "Read the notice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a381226c-a223-5b8b-8c4c-fd96cf09ca32",
+              "name": "notice_id",
+              "type": "string",
+              "value": "={{ String($json.body?.notice_id ?? \"\") }}"
+            },
+            {
+              "id": "f8d96087-1502-5cae-a14b-9ec3c3f872c6",
+              "name": "type",
+              "type": "string",
+              "value": "={{ String($json.body?.type ?? \"\") }}"
+            },
+            {
+              "id": "32bc2d5b-06cc-5b3b-a328-9925474d2db6",
+              "name": "payment_id",
+              "type": "string",
+              "value": "={{ String($json.body?.payment_id ?? \"\") }}"
+            },
+            {
+              "id": "ef533a9a-bff1-5742-bbd9-514d6732ee90",
+              "name": "refund_id",
+              "type": "string",
+              "value": "={{ String($json.body?.refund_id ?? \"\") }}"
+            },
+            {
+              "id": "2a60ccb3-eb37-51bf-8206-f7317d690a6a",
+              "name": "customer_name",
+              "type": "string",
+              "value": "={{ String($json.body?.customer_name ?? \"\") }}"
+            },
+            {
+              "id": "74185458-05d0-534e-91d7-2a22d1e2a74d",
+              "name": "customer_email",
+              "type": "string",
+              "value": "={{ String($json.body?.customer_email ?? \"\") }}"
+            },
+            {
+              "id": "82b26bed-1504-5c0d-ac36-015f0ad5800e",
+              "name": "amount",
+              "type": "string",
+              "value": "={{ String($json.body?.amount ?? \"\") }}"
+            },
+            {
+              "id": "2ab19cb2-fb01-5313-a6db-1e7e7aff4df9",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ String($json.body?.currency ?? \"\") }}"
+            },
+            {
+              "id": "b90aa83b-91c5-51d5-be9a-cb3a22eef8c7",
+              "name": "reason",
+              "type": "string",
+              "value": "={{ String($json.body?.reason ?? \"\") }}"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "93f85ebb-df36-5689-853e-549ccbb121c9",
+      "name": "Save it once in the ledger",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH n AS (\n  SELECT NULLIF(trim($1), '') AS notice_id,\n         CASE $2 WHEN 'payment.succeeded' THEN 'paid'\n                 WHEN 'payment.failed'    THEN 'failed'\n                 WHEN 'payment.refunded'  THEN 'refunded' END AS type,\n         NULLIF(trim($3), '') AS payment_id,\n         NULLIF(trim($4), '') AS refund_id,\n         NULLIF(trim($5), '') AS customer_name,\n         NULLIF(trim($6), '') AS customer_email,\n         CASE WHEN $7 ~ '^[0-9]{1,12}([.][0-9]{1,2})?$' AND $7::numeric > 0 THEN $7::numeric END AS amount,\n         CASE WHEN upper($8) ~ '^[A-Z]{3}$' THEN upper($8) END AS currency,\n         NULLIF(trim($9), '') AS reason\n), saved AS (\n  INSERT INTO payment_ledger (notice_id, money_key, type, payment_id, customer_name, customer_email, amount, currency, reason, problem)\n  SELECT notice_id,\n         CASE WHEN type = 'paid' AND payment_id IS NOT NULL THEN 'paid:' || payment_id\n              WHEN type = 'refunded' AND refund_id IS NOT NULL THEN 'refund:' || refund_id\n              ELSE 'notice:' || notice_id END,\n         type, payment_id, customer_name, customer_email, amount, currency, reason,\n         NULLIF(concat_ws(', ',\n           CASE WHEN amount IS NULL THEN 'no valid amount' END,\n           CASE WHEN currency IS NULL THEN 'no valid currency' END,\n           CASE WHEN customer_email IS NULL OR customer_email !~ '^[^@[:space:],;<>]+@[^@[:space:],;<>]+[.][^@[:space:],;<>]+$' THEN 'no valid customer email' END), '')\n  FROM n WHERE notice_id IS NOT NULL AND type IS NOT NULL\n  ON CONFLICT DO NOTHING\n  RETURNING notice_id\n), outcome AS (\n  SELECT CASE WHEN n.notice_id IS NULL THEN 'rejected: no notice_id'\n              WHEN n.type IS NULL THEN 'ignored: not a payment, failure or refund'\n              WHEN EXISTS (SELECT 1 FROM saved) THEN 'saved'\n              ELSE 'already recorded' END AS result, n.notice_id\n  FROM n\n), logged AS (\n  INSERT INTO notice_log (notice_id, result, body) SELECT notice_id, result, $10::jsonb FROM outcome\n)\nSELECT result, notice_id FROM outcome;",
+        "options": {
+          "queryReplacement": "={{ [$json.notice_id, $json.type, $json.payment_id, $json.refund_id, $json.customer_name, $json.customer_email, $json.amount, $json.currency, $json.reason, JSON.stringify($('Payment notice arrives').first().json.body ?? {})] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "0237fb7f-af9c-541f-bc65-7b85e9f44ca6",
+      "name": "Tell the platform we have it",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ result: $json.result, notice_id: $json.notice_id }) }}",
+        "options": {
+          "responseCode": "={{ $json.result.startsWith('rejected') ? 400 : 200 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Payment notice arrives": {
+      "main": [
+        [
+          {
+            "node": "Read the notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the notice": {
+      "main": [
+        [
+          {
+            "node": "Save it once in the ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save it once in the ledger": {
+      "main": [
+        [
+          {
+            "node": "Tell the platform we have it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

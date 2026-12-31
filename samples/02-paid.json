@@ -1,0 +1,9 @@
+{
+  "notice_id": "evt_1302",
+  "type": "payment.succeeded",
+  "payment_id": "pay_1302",
+  "customer_name": "Ben Ortiz",
+  "customer_email": "ben.ortiz@example.com",
+  "amount": "75.50",
+  "currency": "USD"
+}

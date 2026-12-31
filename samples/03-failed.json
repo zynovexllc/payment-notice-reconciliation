@@ -1,0 +1,10 @@
+{
+  "notice_id": "evt_1303",
+  "type": "payment.failed",
+  "payment_id": "pay_1303",
+  "customer_name": "Chloe Park",
+  "customer_email": "chloe.park@example.com",
+  "amount": "210.00",
+  "currency": "USD",
+  "reason": "The card was declined"
+}

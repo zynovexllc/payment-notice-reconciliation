@@ -1,0 +1,9 @@
+{
+  "notice_id": "evt_1305",
+  "type": "payment.succeeded",
+  "payment_id": "pay_1305",
+  "customer_name": "Dan Reed",
+  "customer_email": "",
+  "amount": "33.00",
+  "currency": "USD"
+}

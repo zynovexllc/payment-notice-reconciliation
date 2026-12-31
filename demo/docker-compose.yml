@@ -1,0 +1,76 @@
+# Used by ../demo.sh. Everything here is thrown away after the run.
+# Nothing is published on your computer's ports, and no real account is involved.
+name: payment-notice-demo
+services:
+  certificates:
+    image: alpine/openssl:3.5.10
+    entrypoint: ["sh", "/demo/certificates.sh"]
+    volumes: ["work:/work", ".:/demo:ro"]
+
+  prepare:
+    image: node:24.24.0-bookworm-slim
+    command: node /repo/demo/prepare.js
+    environment:
+      REMOVE_PROTECTION: ${REMOVE_PROTECTION:-}
+    volumes: ["work:/work", "..:/repo:ro"]
+    depends_on:
+      certificates: {condition: service_completed_successfully}
+
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: demo-only
+      POSTGRES_DB: ledger
+      PGDATA: /data/pg
+    volumes: ["ledger:/data", "work:/docker-entrypoint-initdb.d:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ledger -d ledger"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+
+  # Plays the parts of Google Sheets, Gmail and the payment platform.
+  standin:
+    image: node:24.24.0-bookworm-slim
+    command: node /repo/demo/stand-in.js
+    volumes: ["work:/work:ro", "..:/repo:ro"]
+    networks:
+      default:
+        aliases: [sheets.googleapis.com, gmail.googleapis.com, www.googleapis.com]
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+
+  # Imports the workflows and made-up credentials, then publishes the workflows.
+  import:
+    image: &n8n docker.n8n.io/n8nio/n8n:2.50.21
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        n8n import:credentials --input=/work/credentials.json
+        n8n import:workflow --separate --input=/work/workflows
+        n8n publish:workflow --id=payNoticeReceive
+        n8n publish:workflow --id=payNoticeProcess
+    environment: &settings
+      NODE_EXTRA_CA_CERTS: /work/ca.crt
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+    volumes: &files ["n8n:/home/node/.n8n", "work:/work:ro"]
+    depends_on:
+      prepare: {condition: service_completed_successfully}
+
+  n8n:
+    image: *n8n
+    environment: *settings
+    volumes: *files
+    depends_on:
+      import: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+      standin: {condition: service_started}
+
+volumes:
+  work:
+  ledger:
+  n8n:

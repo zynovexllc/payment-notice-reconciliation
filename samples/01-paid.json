@@ -1,0 +1,9 @@
+{
+  "notice_id": "evt_1301",
+  "type": "payment.succeeded",
+  "payment_id": "pay_1301",
+  "customer_name": "Ava Stone",
+  "customer_email": "ava.stone@example.com",
+  "amount": "120.00",
+  "currency": "USD"
+}

@@ -1,0 +1,1406 @@
+{
+  "id": "payNoticeProcess",
+  "name": "2 - Update sheet and prepare emails",
+  "nodes": [
+    {
+      "id": "781dbecc-1316-53e4-9960-22255ed632b2",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ],
+      "parameters": {
+        "content": "## Update the reconciliation sheet and prepare the email\nRuns every minute and takes unfinished notices one at a time. Each row says **NOT FINISHED** until the email draft exists and is recorded. If n8n stops half-way, the notice is taken again after 4 minutes.\n\n**Start here:** put your Google Sheet ID, tab name and shop name in *Your settings*. Emails are only saved as drafts. Nothing is sent.",
+        "width": 1200,
+        "height": 190,
+        "color": 7
+      }
+    },
+    {
+      "id": "87096356-3c43-5b81-86d6-1d915d4463d8",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        680
+      ],
+      "parameters": {
+        "content": "### If something fails\nThe problem is written down and shown in the sheet, and the notice is tried again: after 1 minute, then 2, 3 and 4 minutes, then every hour.",
+        "width": 1000,
+        "height": 150,
+        "color": 7
+      }
+    },
+    {
+      "id": "677c8776-f7fc-5dad-bafd-56e2358e1613",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4b3ae7b3-75b1-5279-a042-ccfe29ec4f2e",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "139dec7c-9b1a-5eb3-9ce7-3a925748fb0d",
+              "name": "sheet_id",
+              "type": "string",
+              "value": "PUT-YOUR-GOOGLE-SHEET-ID-HERE"
+            },
+            {
+              "id": "e974a0b6-3bc9-5316-86a5-595c9a28f8f4",
+              "name": "sheet_tab",
+              "type": "string",
+              "value": "Reconciliation"
+            },
+            {
+              "id": "39cebc1d-95e5-5c85-a777-3d1d5f0b85c4",
+              "name": "shop_name",
+              "type": "string",
+              "value": "Maple Street Supplies (demo)"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dd50c3b8-8b9d-5e8a-a029-7e6229963507",
+      "name": "Take the next unfinished notice",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE payment_ledger\nSET attempts = attempts + 1, next_try_at = now() + interval '4 minutes'\nWHERE notice_id = (\n  SELECT notice_id FROM payment_ledger\n  WHERE state = 'open' AND next_try_at <= now()\n  ORDER BY received_at, notice_id\n  LIMIT 1 FOR UPDATE SKIP LOCKED)\nRETURNING *;",
+        "options": {
+          "queryReplacement": ""
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "c568aa01-ca87-5556-805b-f0c54e667a49",
+      "name": "Anything to do?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9d6ef819-3682-559c-8818-6f524e6b981c",
+              "leftValue": "={{ $json.notice_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a99cba59-724f-5053-b779-db425d567a35",
+      "name": "Is the notice complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "50c5520f-9f09-5a61-95f6-61067171ac37",
+              "leftValue": "={{ !$json.problem }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a1375c92-ffa5-52e8-9d9c-4da09d635c0b",
+      "name": "Sheet: NOT FINISHED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1250,
+        200
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Your settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.sheet_tab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "NOT FINISHED",
+            "What is left": "Prepare the customer email",
+            "Type": "={{ ({ paid: 'Payment received', failed: 'Payment failed', refunded: 'Refund' })[$json.type] }}",
+            "Notice ID": "={{ $json.notice_id }}",
+            "Payment ID": "={{ $json.payment_id ?? '' }}",
+            "Customer": "={{ $json.customer_name ?? '' }}",
+            "Customer email": "={{ $json.customer_email ?? '' }}",
+            "Amount": "={{ $json.amount === null ? '' : Number($json.amount) }}",
+            "Currency": "={{ $json.currency ?? '' }}",
+            "Money received": "={{ $json.money_in === null ? '' : Number($json.money_in) }}",
+            "Money refunded": "={{ $json.refunded === null ? '' : Number($json.refunded) }}",
+            "Email draft": "={{ $json.draft_id ? 'Ready in Gmail' : 'Not yet' }}",
+            "Notice arrived (UTC)": "={{ DateTime.fromISO(new Date($json.received_at).toISOString()).toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Last update (UTC)": "={{ $now.toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [
+            "Notice ID"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What is left",
+              "displayName": "What is left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice ID",
+              "displayName": "Notice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment ID",
+              "displayName": "Payment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer email",
+              "displayName": "Customer email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money received",
+              "displayName": "Money received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money refunded",
+              "displayName": "Money refunded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email draft",
+              "displayName": "Email draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice arrived (UTC)",
+              "displayName": "Notice arrived (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last update (UTC)",
+              "displayName": "Last update (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "reconSheets00001",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "810da292-cf39-5241-a238-413d4ca5594a",
+      "name": "Is the draft already in Gmail?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=\"{{ $('Take the next unfinished notice').item.json.notice_id }}\""
+            },
+            {
+              "name": "maxResults",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "draftsGmail00001",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "97e2aee2-3f92-532a-aca3-8bf36bdb1a11",
+      "name": "Draft found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1750,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0b282bfe-62fd-5f94-a8db-63ce533e47fe",
+              "leftValue": "={{ ($json.drafts ?? []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "51a4e0c2-527c-58b4-8898-6f30195a74ae",
+      "name": "Write the email draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ ({ paid: 'Payment received', failed: 'Your payment did not go through', refunded: 'Your refund' })[$('Take the next unfinished notice').item.json.type] + ' - ' + ($('Take the next unfinished notice').item.json.payment_id ?? '') + ' (ref ' + $('Take the next unfinished notice').item.json.notice_id + ')' }}",
+        "emailType": "text",
+        "message": "={{ (() => { const p = $('Take the next unfinished notice').item.json; const money = p.currency + ' ' + Number(p.amount).toFixed(2); const hi = 'Hello ' + (p.customer_name ?? 'there') + ',\\n\\n'; const bye = '\\n\\nKind regards,\\n' + $('Your settings').first().json.shop_name; const text = { paid: 'Thank you. We have received your payment of ' + money + '.', failed: 'Your payment of ' + money + ' did not go through, so we have not received it.' + (p.reason ? ' Reason given: ' + p.reason + '.' : '') + '\\n\\nPlease try again or use another payment method.', refunded: 'We have refunded ' + money + ' to you. Your bank may take a few days to show it.' }; return hi + text[p.type] + bye; })() }}",
+        "options": {
+          "sendTo": "={{ $('Take the next unfinished notice').item.json.customer_email }}"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "draftsGmail00001",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "2e2fb4f7-ae76-54bf-a7b7-8594ba60d6c7",
+      "name": "Remember the draft",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2250,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE payment_ledger SET draft_id = $2 WHERE notice_id = $1 RETURNING *;",
+        "options": {
+          "queryReplacement": "={{ [$('Take the next unfinished notice').item.json.notice_id, $json.drafts?.[0]?.id ?? $json.id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "eca375fa-7562-58d0-a1e6-e79014ca0f31",
+      "name": "Sheet: FINISHED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2500,
+        200
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Your settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.sheet_tab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "FINISHED",
+            "What is left": "Nothing",
+            "Type": "={{ ({ paid: 'Payment received', failed: 'Payment failed', refunded: 'Refund' })[$json.type] }}",
+            "Notice ID": "={{ $json.notice_id }}",
+            "Payment ID": "={{ $json.payment_id ?? '' }}",
+            "Customer": "={{ $json.customer_name ?? '' }}",
+            "Customer email": "={{ $json.customer_email ?? '' }}",
+            "Amount": "={{ $json.amount === null ? '' : Number($json.amount) }}",
+            "Currency": "={{ $json.currency ?? '' }}",
+            "Money received": "={{ $json.money_in === null ? '' : Number($json.money_in) }}",
+            "Money refunded": "={{ $json.refunded === null ? '' : Number($json.refunded) }}",
+            "Email draft": "Ready in Gmail",
+            "Notice arrived (UTC)": "={{ DateTime.fromISO(new Date($json.received_at).toISOString()).toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Last update (UTC)": "={{ $now.toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [
+            "Notice ID"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What is left",
+              "displayName": "What is left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice ID",
+              "displayName": "Notice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment ID",
+              "displayName": "Payment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer email",
+              "displayName": "Customer email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money received",
+              "displayName": "Money received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money refunded",
+              "displayName": "Money refunded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email draft",
+              "displayName": "Email draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice arrived (UTC)",
+              "displayName": "Notice arrived (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last update (UTC)",
+              "displayName": "Last update (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "reconSheets00001",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5a2e7163-3536-5f12-bd69-a4ec1ce7a920",
+      "name": "Close the notice",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2750,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE payment_ledger SET state = 'done', finished_at = now(), last_error = NULL WHERE notice_id = $1 RETURNING notice_id;",
+        "options": {
+          "queryReplacement": "={{ [$('Take the next unfinished notice').item.json.notice_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "856d19f0-0d3c-5084-a22a-76c44e2888ea",
+      "name": "Sheet: NEEDS ATTENTION",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1250,
+        480
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Your settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.sheet_tab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "NEEDS ATTENTION",
+            "What is left": "={{ 'A person must check this: ' + $json.problem }}",
+            "Type": "={{ ({ paid: 'Payment received', failed: 'Payment failed', refunded: 'Refund' })[$json.type] }}",
+            "Notice ID": "={{ $json.notice_id }}",
+            "Payment ID": "={{ $json.payment_id ?? '' }}",
+            "Customer": "={{ $json.customer_name ?? '' }}",
+            "Customer email": "={{ $json.customer_email ?? '' }}",
+            "Amount": "={{ $json.amount === null ? '' : Number($json.amount) }}",
+            "Currency": "={{ $json.currency ?? '' }}",
+            "Money received": "={{ $json.money_in === null ? '' : Number($json.money_in) }}",
+            "Money refunded": "={{ $json.refunded === null ? '' : Number($json.refunded) }}",
+            "Email draft": "None: write by hand",
+            "Notice arrived (UTC)": "={{ DateTime.fromISO(new Date($json.received_at).toISOString()).toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Last update (UTC)": "={{ $now.toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [
+            "Notice ID"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What is left",
+              "displayName": "What is left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice ID",
+              "displayName": "Notice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment ID",
+              "displayName": "Payment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer email",
+              "displayName": "Customer email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money received",
+              "displayName": "Money received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money refunded",
+              "displayName": "Money refunded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email draft",
+              "displayName": "Email draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice arrived (UTC)",
+              "displayName": "Notice arrived (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last update (UTC)",
+              "displayName": "Last update (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "reconSheets00001",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "1ae8986d-8336-59b1-9221-704ff2df33de",
+      "name": "Leave it to a person",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2750,
+        480
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE payment_ledger SET state = 'needs_person', last_error = NULL WHERE notice_id = $1 RETURNING notice_id;",
+        "options": {
+          "queryReplacement": "={{ [$('Take the next unfinished notice').item.json.notice_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "ef33f691-34c8-5400-9394-cc4676862000",
+      "name": "Note the problem and try later",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2250,
+        680
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE payment_ledger\nSET last_error = left($2, 500),\n    next_try_at = now() + CASE WHEN attempts < 5 THEN attempts * interval '1 minute' ELSE interval '1 hour' END\nWHERE notice_id = $1 RETURNING *;",
+        "options": {
+          "queryReplacement": "={{ [$('Take the next unfinished notice').item.json.notice_id, String($json.error?.message ?? $json.error ?? 'Unknown error')] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "ledgerPostgres01",
+          "name": "Ledger database"
+        }
+      }
+    },
+    {
+      "id": "aabd1c05-b826-51bc-9898-098d8e562f0b",
+      "name": "Sheet: show the problem",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2500,
+        680
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Your settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.sheet_tab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "={{ $json.attempts < 5 ? 'NOT FINISHED' : 'NEEDS ATTENTION' }}",
+            "What is left": "={{ 'Will try again by itself. Last problem: ' + $json.last_error }}",
+            "Type": "={{ ({ paid: 'Payment received', failed: 'Payment failed', refunded: 'Refund' })[$json.type] }}",
+            "Notice ID": "={{ $json.notice_id }}",
+            "Payment ID": "={{ $json.payment_id ?? '' }}",
+            "Customer": "={{ $json.customer_name ?? '' }}",
+            "Customer email": "={{ $json.customer_email ?? '' }}",
+            "Amount": "={{ $json.amount === null ? '' : Number($json.amount) }}",
+            "Currency": "={{ $json.currency ?? '' }}",
+            "Money received": "={{ $json.money_in === null ? '' : Number($json.money_in) }}",
+            "Money refunded": "={{ $json.refunded === null ? '' : Number($json.refunded) }}",
+            "Email draft": "={{ $json.draft_id ? 'Ready in Gmail' : 'Not yet' }}",
+            "Notice arrived (UTC)": "={{ DateTime.fromISO(new Date($json.received_at).toISOString()).toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Last update (UTC)": "={{ $now.toUTC().toFormat('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [
+            "Notice ID"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "What is left",
+              "displayName": "What is left",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice ID",
+              "displayName": "Notice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment ID",
+              "displayName": "Payment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer",
+              "displayName": "Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer email",
+              "displayName": "Customer email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money received",
+              "displayName": "Money received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Money refunded",
+              "displayName": "Money refunded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email draft",
+              "displayName": "Email draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notice arrived (UTC)",
+              "displayName": "Notice arrived (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last update (UTC)",
+              "displayName": "Last update (UTC)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "reconSheets00001",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "357bcf08-1757-5bab-a4e6-8a46d3ebcf0f",
+      "name": "Room for another one?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c55295f0-7d48-59cc-99d8-049d355f7413",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 9,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Take the next unfinished notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take the next unfinished notice": {
+      "main": [
+        [
+          {
+            "node": "Anything to do?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to do?": {
+      "main": [
+        [
+          {
+            "node": "Is the notice complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is the notice complete?": {
+      "main": [
+        [
+          {
+            "node": "Sheet: NOT FINISHED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheet: NEEDS ATTENTION",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet: NOT FINISHED": {
+      "main": [
+        [
+          {
+            "node": "Is the draft already in Gmail?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the problem and try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is the draft already in Gmail?": {
+      "main": [
+        [
+          {
+            "node": "Draft found?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the problem and try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft found?": {
+      "main": [
+        [
+          {
+            "node": "Remember the draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the email draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the email draft": {
+      "main": [
+        [
+          {
+            "node": "Remember the draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the problem and try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember the draft": {
+      "main": [
+        [
+          {
+            "node": "Sheet: FINISHED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet: FINISHED": {
+      "main": [
+        [
+          {
+            "node": "Close the notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the problem and try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close the notice": {
+      "main": [
+        [
+          {
+            "node": "Room for another one?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet: NEEDS ATTENTION": {
+      "main": [
+        [
+          {
+            "node": "Leave it to a person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note the problem and try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leave it to a person": {
+      "main": [
+        [
+          {
+            "node": "Room for another one?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Note the problem and try later": {
+      "main": [
+        [
+          {
+            "node": "Sheet: show the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet: show the problem": {
+      "main": [
+        [
+          {
+            "node": "Room for another one?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Room for another one?": {
+      "main": [
+        [
+          {
+            "node": "Take the next unfinished notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionTimeout": 210
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,279 @@
+=== 17:45:45 UTC  Round 1: five normal notices
+01-paid.json  {"result":"saved","notice_id":"evt_1201"} (HTTP 200)
+02-paid.json  {"result":"saved","notice_id":"evt_1202"} (HTTP 200)
+03-failed.json  {"result":"saved","notice_id":"evt_1203"} (HTTP 200)
+04-refund.json  {"result":"saved","notice_id":"evt_1204"} (HTTP 200)
+05-no-email.json  {"result":"saved","notice_id":"evt_1205"} (HTTP 200)
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+  Gmail drafts read back: 4
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+
+=== 17:46:50 UTC  Round 2: the same five again, 3 times each, at once; and one new notice sent 10 times at once
+01-paid.json  {"result":"already recorded","notice_id":"evt_1201"} (HTTP 200)
+01-paid.json  {"result":"already recorded","notice_id":"evt_1201"} (HTTP 200)
+01-paid.json  {"result":"already recorded","notice_id":"evt_1201"} (HTTP 200)
+02-paid.json  {"result":"already recorded","notice_id":"evt_1202"} (HTTP 200)
+02-paid.json  {"result":"already recorded","notice_id":"evt_1202"} (HTTP 200)
+02-paid.json  {"result":"already recorded","notice_id":"evt_1202"} (HTTP 200)
+03-failed.json  {"result":"already recorded","notice_id":"evt_1203"} (HTTP 200)
+03-failed.json  {"result":"already recorded","notice_id":"evt_1203"} (HTTP 200)
+03-failed.json  {"result":"already recorded","notice_id":"evt_1203"} (HTTP 200)
+04-refund.json  {"result":"already recorded","notice_id":"evt_1204"} (HTTP 200)
+04-refund.json  {"result":"already recorded","notice_id":"evt_1204"} (HTTP 200)
+04-refund.json  {"result":"already recorded","notice_id":"evt_1204"} (HTTP 200)
+05-no-email.json  {"result":"already recorded","notice_id":"evt_1205"} (HTTP 200)
+05-no-email.json  {"result":"already recorded","notice_id":"evt_1205"} (HTTP 200)
+05-no-email.json  {"result":"already recorded","notice_id":"evt_1205"} (HTTP 200)
+n06.json  {"result":"saved","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+n06.json  {"result":"already recorded","notice_id":"evt_1206"} (HTTP 200)
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 5
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+
+=== 17:47:41 UTC  Round 3: Gmail saves the draft but its answer is lost
+n07.json  {"result":"saved","notice_id":"evt_1207"} (HTTP 200)
+  While interrupted:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    NOT FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Not yet | Will try again by itself. Last problem: The connection to the server was closed unexpectedly, perhaps it is offline. You can retry the request immediately or wait and retry later. (item 0)
+  Gmail drafts read back: 6
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+  Calls in this round that were interrupted on purpose:
+    17:48:32 gmail draft.create FORWARDED_REPLY_DROPPED
+  After recovery:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 6
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+
+=== 17:50:41 UTC  Round 4: Gmail refuses
+n08.json  {"result":"saved","notice_id":"evt_1208"} (HTTP 200)
+  While interrupted:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    NOT FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Not yet | Will try again by itself. Last problem: Service unavailable - try again later or consider setting this node to retry automatically (in the node settings) (item 0)
+  Gmail drafts read back: 6
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+  Calls in this round that were interrupted on purpose:
+    17:51:32 gmail draft.create INJECTED_503
+  After recovery:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 7
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+
+=== 17:53:47 UTC  Round 5: Google Sheets refuses the first write
+n09.json  {"result":"saved","notice_id":"evt_1209"} (HTTP 200)
+  While interrupted:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    NOT FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Not yet | Will try again by itself. Last problem: Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)
+  Gmail drafts read back: 7
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+  Calls in this round that were interrupted on purpose:
+    17:54:31 google_sheets grid.append INJECTED_503
+  After recovery:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 8
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+    hana.mori@example.com | Payment received - pay_1209 (ref evt_1209)
+
+=== 17:56:41 UTC  Round 6: Google Sheets writes the row but its answer is lost
+n10.json  {"result":"saved","notice_id":"evt_1210"} (HTTP 200)
+  While interrupted:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Ready in Gmail | Nothing
+    NOT FINISHED | evt_1210 | Payment received | 47.25 | 47.25 | 0 | Not yet | Will try again by itself. Last problem: The connection to the server was closed unexpectedly, perhaps it is offline. You can retry the request immediately or wait and retry later.
+  Gmail drafts read back: 8
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+    hana.mori@example.com | Payment received - pay_1209 (ref evt_1209)
+  Calls in this round that were interrupted on purpose:
+    17:57:31 google_sheets values.update FORWARDED_REPLY_DROPPED
+  After recovery:
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1210 | Payment received | 47.25 | 47.25 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 9
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+    hana.mori@example.com | Payment received - pay_1209 (ref evt_1209)
+    ivo.brandt@example.com | Payment received - pay_1210 (ref evt_1210)
+
+=== 17:59:42 UTC  Round 7: n8n is killed after the draft exists and before the notice is finished
+n11.json  {"result":"saved","notice_id":"evt_1211"} (HTTP 200)
+  18:00:31 ledger database frozen, to stop the work at this point
+  18:00:35 n8n killed (docker kill)
+  Ledger: evt_1211 state=open draft_id=r-3012719927201318632
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1210 | Payment received | 47.25 | 47.25 | 0 | Ready in Gmail | Nothing
+    NOT FINISHED | evt_1211 | Payment received | 150 | 150 | 0 | Not yet | Prepare the customer email
+  Gmail drafts read back: 10
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+    hana.mori@example.com | Payment received - pay_1209 (ref evt_1209)
+    ivo.brandt@example.com | Payment received - pay_1210 (ref evt_1210)
+    june.abbot@example.com | Payment received - pay_1211 (ref evt_1211)
+  18:00:37 n8n started again
+  Google Sheet read back:
+    FINISHED | evt_1201 | Payment received | 120 | 120 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1202 | Payment received | 75.5 | 75.5 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1203 | Payment failed | 210 | 0 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1204 | Refund | 40 | 0 | 40 | Ready in Gmail | Nothing
+    NEEDS ATTENTION | evt_1205 | Payment received | 33 | 33 | 0 | None: write by hand | A person must check this: no valid customer email
+    FINISHED | evt_1206 | Payment received | 58 | 58 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1207 | Payment received | 64 | 64 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1208 | Payment received | 81 | 81 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1209 | Payment received | 19.9 | 19.9 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1210 | Payment received | 47.25 | 47.25 | 0 | Ready in Gmail | Nothing
+    FINISHED | evt_1211 | Payment received | 150 | 150 | 0 | Ready in Gmail | Nothing
+  Gmail drafts read back: 10
+    ava.stone@example.com | Payment received - pay_1201 (ref evt_1201)
+    ben.ortiz@example.com | Payment received - pay_1202 (ref evt_1202)
+    chloe.park@example.com | Your payment did not go through - pay_1203 (ref evt_1203)
+    ava.stone@example.com | Your refund - pay_1201 (ref evt_1204)
+    eli.novak@example.com | Payment received - pay_1206 (ref evt_1206)
+    fay.lindt@example.com | Payment received - pay_1207 (ref evt_1207)
+    gus.hale@example.com | Payment received - pay_1208 (ref evt_1208)
+    hana.mori@example.com | Payment received - pay_1209 (ref evt_1209)
+    ivo.brandt@example.com | Payment received - pay_1210 (ref evt_1210)
+    june.abbot@example.com | Payment received - pay_1211 (ref evt_1211)
