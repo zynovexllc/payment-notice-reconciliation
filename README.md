@@ -15,11 +15,13 @@ These two [n8n](https://n8n.io) workflows fix that:
 
 Emails are only saved as **drafts** in Gmail. Nothing is sent until you press Send.
 
+https://github.com/user-attachments/assets/0f4a7f06-3829-4ab5-ac0c-3845637d0738
+
+*90-second screen recording with English captions; waiting time is sped up. Real n8n and PostgreSQL; the payment platform, the sheet and the drafts are local stand-ins. [Video file](docs/demo.mp4).*
+
 ![The reconciliation sheet](docs/sheet.png)
 
 *Values read back from the real Google Sheet just after n8n was stopped in the middle of the last notice, redrawn as a table with colours added and a few columns left out. All names and amounts are made up.*
-
-[Watch the 90-second demo](docs/demo.mp4) (English captions).
 
 ## See it work with one command
 
