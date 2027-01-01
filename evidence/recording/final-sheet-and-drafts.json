@@ -1,0 +1,148 @@
+{
+ "sheet_header": [
+  "Status",
+  "What is left",
+  "Type",
+  "Notice ID",
+  "Payment ID",
+  "Customer",
+  "Customer email",
+  "Amount",
+  "Currency",
+  "Money received",
+  "Money refunded",
+  "Email draft",
+  "Notice arrived (UTC)",
+  "Last update (UTC)"
+ ],
+ "sheet_rows": [
+  [
+   "FINISHED",
+   "Nothing",
+   "Payment received",
+   "evt_1301",
+   "pay_1301",
+   "Ava Stone",
+   "ava.stone@example.com",
+   "120",
+   "USD",
+   "120",
+   "0",
+   "Ready in Gmail",
+   "2027-01-01 04:41:48",
+   "2027-01-01 04:42:47"
+  ],
+  [
+   "FINISHED",
+   "Nothing",
+   "Payment received",
+   "evt_1302",
+   "pay_1302",
+   "Ben Ortiz",
+   "ben.ortiz@example.com",
+   "75.5",
+   "USD",
+   "75.5",
+   "0",
+   "Ready in Gmail",
+   "2027-01-01 04:41:48",
+   "2027-01-01 04:42:50"
+  ],
+  [
+   "FINISHED",
+   "Nothing",
+   "Payment failed",
+   "evt_1303",
+   "pay_1303",
+   "Chloe Park",
+   "chloe.park@example.com",
+   "210",
+   "USD",
+   "0",
+   "0",
+   "Ready in Gmail",
+   "2027-01-01 04:41:48",
+   "2027-01-01 04:42:52"
+  ],
+  [
+   "FINISHED",
+   "Nothing",
+   "Refund",
+   "evt_1304",
+   "pay_1301",
+   "Ava Stone",
+   "ava.stone@example.com",
+   "40",
+   "USD",
+   "0",
+   "40",
+   "Ready in Gmail",
+   "2027-01-01 04:41:48",
+   "2027-01-01 04:42:56"
+  ],
+  [
+   "NEEDS ATTENTION",
+   "A person must check this: no valid customer email",
+   "Payment received",
+   "evt_1305",
+   "pay_1305",
+   "Dan Reed",
+   "",
+   "33",
+   "USD",
+   "33",
+   "0",
+   "None: write by hand",
+   "2027-01-01 04:41:48",
+   "2027-01-01 04:42:59"
+  ],
+  [
+   "FINISHED",
+   "Nothing",
+   "Payment received",
+   "evt_1306",
+   "pay_1306",
+   "June Abbot",
+   "june.abbot@example.com",
+   "150",
+   "USD",
+   "150",
+   "0",
+   "Ready in Gmail",
+   "2027-01-01 04:45:45",
+   "2027-01-01 04:51:45"
+  ]
+ ],
+ "drafts": [
+  {
+   "to": "ava.stone@example.com",
+   "subject": "Payment received - pay_1301 (ref evt_1301)",
+   "is_draft": true,
+   "sent": false
+  },
+  {
+   "to": "ben.ortiz@example.com",
+   "subject": "Payment received - pay_1302 (ref evt_1302)",
+   "is_draft": true,
+   "sent": false
+  },
+  {
+   "to": "chloe.park@example.com",
+   "subject": "Your payment did not go through - pay_1303 (ref evt_1303)",
+   "is_draft": true,
+   "sent": false
+  },
+  {
+   "to": "ava.stone@example.com",
+   "subject": "Your refund - pay_1301 (ref evt_1304)",
+   "is_draft": true,
+   "sent": false
+  },
+  {
+   "to": "june.abbot@example.com",
+   "subject": "Payment received - pay_1306 (ref evt_1306)",
+   "is_draft": true,
+   "sent": false
+  }
+ ]
+}

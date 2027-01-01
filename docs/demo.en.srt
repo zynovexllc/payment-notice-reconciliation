@@ -1,63 +1,79 @@
 1
-00:00:00,100 --> 00:00:06,900
-Payment platforms sometimes send the same notice twice.
-This n8n workflow records each notice only once.
+00:00:03,100 --> 00:00:06,933
+Workflow 1 receives each payment notice and saves it
 
 2
-00:00:07,100 --> 00:00:13,900
-Every minute, a second workflow updates a reconciliation sheet
-and prepares the customer's email as a draft.
+00:00:07,133 --> 00:00:11,400
+The database accepts each notice only once
 
 3
-00:00:14,100 --> 00:00:18,900
-Five made-up notices arrive: payments, one failure, one refund.
-The payment platform is simulated.
+00:00:11,600 --> 00:00:17,667
+Every minute, workflow 2 updates a sheet and prepares emails
 
 4
-00:00:19,100 --> 00:00:24,900
-The sheet and the drafts fill in. (Waiting time sped up.)
+00:00:17,867 --> 00:00:24,467
+Before writing an email, it checks Gmail for an existing draft
 
 5
-00:00:25,100 --> 00:00:31,400
-Failed payment and refund have their own rows.
-Neither counts as money received.
+00:00:24,667 --> 00:00:31,100
+Five made-up notices arrive (simulated payment platform)
 
 6
-00:00:31,600 --> 00:00:37,900
-One notice has no email address.
-It is marked for a person to check.
+00:00:31,300 --> 00:00:35,100
+Each one gets a row in Google Sheets (real test account)
 
 7
-00:00:38,100 --> 00:00:46,900
-The same five notices arrive again, three times each.
-Still five rows and four drafts.
+00:00:35,300 --> 00:00:40,033
+A failed payment or a refund never counts as money received
 
 8
-00:00:47,100 --> 00:00:53,900
-A sixth notice arrives, and work on it begins.
-(Waiting time sped up.)
+00:00:40,233 --> 00:00:44,167
+No email address? It is marked for a person to check
 
 9
-00:00:54,100 --> 00:01:04,900
-Power cut! The draft was written, but the work was not finished.
-The sheet says NOT FINISHED.
+00:00:44,367 --> 00:00:50,767
+Four drafts are waiting in Gmail. Nothing is sent by itself
 
 10
-00:01:05,099 --> 00:01:09,900
-Everything is started again.
+00:00:50,967 --> 00:00:55,933
+Back in n8n: this is the run that did it
 
 11
-00:01:10,100 --> 00:01:17,900
-The unfinished notice is picked up again by itself.
-(About 4 minutes in real time, sped up here.)
+00:00:56,133 --> 00:01:01,333
+Green means done: row added, draft written, row finished
 
 12
-00:01:18,100 --> 00:01:24,400
-FINISHED. Six rows, five drafts.
-Nothing lost, nothing done twice.
+00:01:01,533 --> 00:01:09,100
+The same five again, three times each: already recorded
 
 13
-00:01:24,600 --> 00:01:30,900
-In this recording, the sheet, drafts and payment platform are
-local stand-ins. A separate test used real Google services.
+00:01:09,300 --> 00:01:15,433
+A minute later: still five rows and four drafts
 
+14
+00:01:15,633 --> 00:01:20,367
+A sixth notice arrives, and work on it begins
+
+15
+00:01:20,567 --> 00:01:24,900
+Power cut! n8n and the database both stop
+
+16
+00:01:25,100 --> 00:01:32,667
+The draft was just written, but the sheet says NOT FINISHED
+
+17
+00:01:32,867 --> 00:01:36,867
+The power is back
+
+18
+00:01:37,067 --> 00:01:45,700
+Five minutes later (wait cut): finished by itself, one draft
+
+19
+00:01:45,900 --> 00:01:49,067
+The second run found the draft in Gmail...
+
+20
+00:01:49,267 --> 00:01:55,000
+...so it skipped writing another one

@@ -17,11 +17,13 @@ Emails are only saved as **drafts** in Gmail. Nothing is sent until you press Se
 
 https://github.com/user-attachments/assets/0f4a7f06-3829-4ab5-ac0c-3845637d0738
 
-*90-second screen recording with English captions; waiting time is sped up. Real n8n and PostgreSQL; the payment platform, the sheet and the drafts are local stand-ins. [Video file](docs/demo.mp4).*
+![Demo: five payment notices arrive, rows appear in the sheet, drafts appear in Gmail](docs/demo.gif)
+
+*Full two-minute screen recording with English captions: [video file](docs/demo.mp4). Real n8n and PostgreSQL, real Google Sheets and Gmail on a test account (shown in a simple read-only viewer). The payment platform is simulated. Waiting time is cut. [How it was recorded](docs/recording/README.md).*
 
 ![The reconciliation sheet](docs/sheet.png)
 
-*Values read back from the real Google Sheet just after n8n was stopped in the middle of the last notice, redrawn as a table with colours added and a few columns left out. All names and amounts are made up.*
+*From the recording: the live Google Sheet just after n8n and the database were stopped in the middle of the last notice. The viewer adds the colours and leaves out a few columns. All names and amounts are made up.*
 
 ## See it work with one command
 
@@ -39,7 +41,7 @@ It also tests the test: it takes out "accept each notice only once", then "look 
 
 | Part | In the test |
 |---|---|
-| Google Sheets and Gmail drafts | **Real** for test rounds 1 to 7, on a test account, through a test gateway that can also cut a connection on purpose. **A local stand-in** for `./demo.sh`, the second test series and the demo video. The video used it because the test account's call limit was reached |
+| Google Sheets and Gmail drafts | **Real** for test rounds 1 to 7 and the demo video, on a test account, through a test gateway that can also cut a connection on purpose. **A local stand-in** for `./demo.sh` and the second test series |
 | n8n 2.50.21 and the PostgreSQL database | **Real**, running on one computer with Docker |
 | The payment platform | **Simulated.** Scripts send made-up notices. No real payment platform has been connected or tested |
 | Customers, payments, email addresses | **Made up** (`example.com`) |
@@ -59,10 +61,14 @@ Look at the first two columns.
 ## How it works
 
 1. **Receive payment notices.** Each notice is written to a database (the *ledger*) before the platform is told "OK". The database itself refuses a second line for the same notice. If saving fails, the platform gets an error, so it knows to send the notice again.
-2. **Update sheet and prepare emails.** Every minute, unfinished notices are taken one at a time: mark the row `NOT FINISHED`, look in Gmail for an existing draft, write one only if there is none, then mark the row `FINISHED`. After a crash, the notice is taken again about 4 minutes later.
+2. **Update sheet and prepare emails.** Every minute, unfinished notices are taken one at a time: mark the row `NOT FINISHED`, look in Gmail for an existing draft, write one only if there is none, then mark the row `FINISHED`. After a crash, the notice is taken again 4 to 5 minutes later.
 
 ![Workflow 1](docs/workflow-1.png)
 ![Workflow 2](docs/workflow-2.png)
+
+After the power cut in the video, the second run found the draft in Gmail and went straight past *Write the email draft*:
+
+![The run after the power cut](docs/second-run.png)
 
 ## Set it up with your own accounts
 
@@ -123,7 +129,7 @@ Every interruption below was caused on purpose. "Real" means real Google Sheets 
 | 7 | n8n stopped dead half-way (in the stand-in series, the database too) | Row said `NOT FINISHED`, then finished about 4 minutes later; still one draft | Real, stand-in |
 | 8 | The database was down when a notice arrived | The platform was told "error", sent it again, one row | Stand-in only |
 
-At the end: [36 successful deliveries of 12 different notices gave 12 rows and 11 drafts, with USD 670.65 received and USD 40.00 refunded](reports/test-report.md#everything-together). Records of the earlier runs, with real Google and with the full waits, are in [`evidence/`](evidence/README.md).
+At the end: [36 successful deliveries of 12 different notices gave 12 rows and 11 drafts, with USD 670.65 received and USD 40.00 refunded](reports/test-report.md#everything-together). Records of the earlier runs, with real Google and with the full waits, are in [`evidence/`](evidence/README.md), together with the read-back from the video: 6 notices delivered 21 times, 6 rows, 5 drafts.
 
 ## Good to know
 

@@ -1,0 +1,50 @@
+Recording of 2027-01-01, all times UTC.
+
+What n8n wrote to Google during the recording (calls that change something, as logged by the test gateway).
+At 04:46:45 the sixth draft was created, then n8n and the database were killed. At 04:51:44 the second run
+updated the row twice and created no draft.
+
+04:42:45 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:42:45 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:42:46 run 6 gmail POST draft.create 200 FORWARDED 
+04:42:47 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+04:42:48 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:42:48 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:42:49 run 6 gmail POST draft.create 200 FORWARDED 
+04:42:50 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+04:42:50 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:42:51 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:42:51 run 6 gmail POST draft.create 200 FORWARDED 
+04:42:52 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+04:42:53 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:42:53 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:42:54 run 6 gmail POST draft.create 200 FORWARDED 
+04:42:56 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+04:42:59 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:42:59 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:46:44 run 6 google_sheets POST grid.append 200 FORWARDED 
+04:46:45 run 6 google_sheets PUT values.update 200 FORWARDED 
+04:46:45 run 6 gmail POST draft.create 200 FORWARDED 
+04:51:44 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+04:51:45 run 6 google_sheets POST values.batchUpdate 200 FORWARDED 
+
+The ledger afterwards
+
+ notice_id |   type   |    state     | money_in | refunded | attempts |       draft_id        |     received_at     |     finished_at     
+-----------+----------+--------------+----------+----------+----------+-----------------------+---------------------+---------------------
+ evt_1301  | paid     | done         |   120.00 |     0.00 |        1 | r-4009939386693094373 | 2027-01-01 04:41:48 | 2027-01-01 04:42:48
+ evt_1302  | paid     | done         |    75.50 |     0.00 |        1 | r-6914942659726114254 | 2027-01-01 04:41:49 | 2027-01-01 04:42:51
+ evt_1303  | failed   | done         |     0.00 |     0.00 |        1 | r-6666776525348191881 | 2027-01-01 04:41:49 | 2027-01-01 04:42:53
+ evt_1304  | refunded | done         |     0.00 |    40.00 |        1 | r5811528065374057072  | 2027-01-01 04:41:49 | 2027-01-01 04:42:57
+ evt_1305  | paid     | needs_person |    33.00 |     0.00 |        1 |                       | 2027-01-01 04:41:49 | 
+ evt_1306  | paid     | done         |   150.00 |     0.00 |        2 | r-5045711037246143262 | 2027-01-01 04:45:46 | 2027-01-01 04:51:46
+(6 rows)
+
+
+Deliveries: 6 saved, 15 repeats turned away
+
+      result      | count 
+------------------+-------
+ saved            |     6
+ already recorded |    15
+(2 rows)

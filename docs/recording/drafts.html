@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Gmail drafts</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect y='2' width='16' height='12' rx='2' fill='%23d93025'/><path d='M1 4l7 5 7-5' stroke='white' stroke-width='1.6' fill='none'/></svg>">
+<style>
+body{margin:0;font:15px Roboto,Arial,sans-serif;color:#202124;background:#f6f8fc}
+header{display:flex;align-items:center;gap:10px;padding:11px 14px}header i{width:18px;height:13px;border-radius:2px;background:#d93025}
+header b{font-size:17px;font-weight:500}header span{margin-left:auto;color:#5f6368}
+main{display:grid;grid-template-columns:400px 1fr;gap:12px;padding:0 12px}
+#list div{padding:11px 14px;background:#fff;border-bottom:1px solid #e8eaed;cursor:pointer;line-height:21px}#list div:hover{background:#eef3fb}#list div.on{background:#c9dcfb}
+#list u{text-decoration:none;color:#c5221f;margin-right:7px}#list small{display:block;font-size:14px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mail{background:#fff;border-radius:10px;padding:18px 22px;min-height:330px;white-space:pre-wrap;line-height:22px}#mail h2{font-size:20px;font-weight:500;margin:0 0 6px}#mail p{margin:0 0 14px;color:#5f6368}
+</style><header><i></i><b>Drafts</b> <b id="count"></b><span>Read live from Gmail drafts (test account)</span></header><main><section id="list"></section><section id="mail"></section></main>
+<script>
+const $ = id => document.getElementById(id), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); let all = [], open = null, seen = '';
+function paint() {
+  $('count').textContent = all.length;
+  $('list').innerHTML = all.map(d => `<div data-id="${d.id}" class="${d.id === open ? 'on' : ''}"><u>Draft</u>${esc(d.to)}<small>${esc(d.subject)}</small></div>`).join('');
+  const d = all.find(x => x.id === open);
+  $('mail').innerHTML = d ? `<h2>${esc(d.subject)}</h2><p>To: ${esc(d.to)} &nbsp;·&nbsp; Draft, not sent</p>${esc(d.body)}` : '';
+}
+$('list').onclick = e => { open = e.target.closest('div').dataset.id; paint(); };
+async function draw() {
+  if (document.hidden) return;
+  const d = await (await fetch('drafts.json')).json(), k = JSON.stringify(d); if (k !== seen) { all = d; seen = k; paint(); }
+}
+setInterval(draw, 1000); document.onvisibilitychange = draw; draw();
+</script>

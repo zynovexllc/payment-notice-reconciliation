@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Reconciliation sheet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' width='14' height='16' rx='2' fill='%23188038'/><path d='M4 5h8M4 8h8M4 11h8M8 5v6' stroke='white' stroke-width='1.2'/></svg>">
+<style>
+body{margin:0;font:14px Roboto,Arial,sans-serif;color:#202124;background:#fff}
+header{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#f8fafd}
+header i{width:14px;height:16px;border-radius:2px;background:#188038}header b{font-size:17px;font-weight:500}header span{margin-left:auto;color:#5f6368}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{border:1px solid #e1e3e6;padding:7px 7px;text-align:left;vertical-align:top;height:18px;line-height:18px;overflow-wrap:anywhere}
+tr:first-child th{background:#f8f9fa;font-weight:400;color:#5f6368;text-align:center;padding:2px;height:16px}
+tr:nth-child(2) th{background:#e6f4ea;font-weight:500}
+td:first-child,th:first-child{background:#f8f9fa!important;color:#5f6368;text-align:center;width:22px}
+td.n{text-align:right}em{font-style:normal;font-weight:600;font-size:12px;padding:3px 7px;border-radius:9px;white-space:nowrap}
+.F{background:#ceead6;color:#0d652d}.N{background:#fde293;color:#7a4b00}.A{background:#fad2cf;color:#a50e0e}
+tr{transition:background 1.2s}tr.new{background:#fff3bf;transition:none}
+</style><header><i></i><b>Reconciliation sheet</b><span>Read live from Google Sheets (test account)</span></header><table></table>
+<script>
+// Only the columns that matter in the video; the letters show which ones are left out.
+const cols = { A: 142, B: 0, C: 126, D: 76, F: 92, J: 78, K: 78, L: 112 }, money = 'JK', table = document.querySelector('table');
+let last = {};
+const row = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}>${c}</${tag}>`).join('')}</tr>`;
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function draw() {
+  if (document.hidden) return;
+  const data = await (await fetch('sheet.json')).json(); if (!data.length) return;
+  const at = l => l.charCodeAt(0) - 65, L = Object.keys(cols);
+  let h = '<colgroup><col style="width:36px">' + L.map(l => `<col${cols[l] ? ` style="width:${cols[l]}px"` : ''}>`).join('') + '</colgroup>';
+  h += row(['', ...L], 'th') + row([1, ...L.map(l => esc(data[0][at(l)]))], 'th');
+  const now = {}, rows = data.slice(1);
+  for (let i = 0; i < Math.max(rows.length, 9); i++) {
+    const r = rows[i] || [], key = JSON.stringify(L.map(l => r[at(l)])); now[i] = key;
+    h += `<tr class="${r.length && last[i] !== key ? 'new' : ''}"><td>${i + 2}</td>` + L.map(l => {
+      const v = r[at(l)] ?? '';
+      if (l === 'A' && v) return `<td><em class="${{ 'FINISHED': 'F', 'NOT FINISHED': 'N' }[v] || 'A'}">${esc(v)}</em></td>`;
+      if (money.includes(l)) return `<td class="n">${v === '' ? '' : Number(v).toFixed(2)}</td>`;
+      return `<td>${esc(v)}</td>`;
+    }).join('') + '</tr>';
+  }
+  if (JSON.stringify(now) !== JSON.stringify(last)) {
+    table.innerHTML = h; last = now; setTimeout(() => document.querySelectorAll('.new').forEach(e => e.classList.remove('new')), 1800);
+  }
+}
+setInterval(draw, 1000); document.onvisibilitychange = draw; draw();
+</script>
