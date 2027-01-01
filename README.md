@@ -15,7 +15,7 @@ These two [n8n](https://n8n.io) workflows fix that:
 
 Emails are only saved as **drafts** in Gmail. Nothing is sent until you press Send.
 
-https://github.com/user-attachments/assets/0f4a7f06-3829-4ab5-ac0c-3845637d0738
+https://github.com/user-attachments/assets/7fd4ca63-a43c-41cc-8e74-ba0ae7c4fa89
 
 ![Demo: five payment notices arrive, rows appear in the sheet, drafts appear in Gmail](docs/demo.gif)
 
